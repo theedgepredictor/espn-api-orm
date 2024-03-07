@@ -9,43 +9,10 @@ import datetime
 
 from espn_api_orm.generic.schema import Day, Logo, Link
 
-
-class League(BaseModel):
-    id: str
-    uid: str
-    name: str
-    abbreviation: str
-    midsizeName: Optional[str] = None
-    slug: str
-    season: 'Season'
-    logos: List[Logo]
-    calendarType: str
-    calendarIsWhitelist: bool
-    calendarStartDate: datetime.datetime
-    calendarEndDate: datetime.datetime
-    calendar: List[Any]
-
-    class Season(BaseModel):
-        year: int
-        startDate: datetime.datetime
-        endDate: datetime.datetime
-        displayName: str
-        type: 'SeasonType'
-
-        class SeasonType(BaseModel):
-            id: int
-            type: int
-            name: str
-            abbreviation: str
-
-
 ## Day
-class TeamRef(BaseModel):
-    id: int
-
-
-class VenueRef(BaseModel):
-    id: int
+from espn_api_orm.league.schema import League
+from espn_api_orm.team.schema import TeamRef, Team
+from espn_api_orm.venue.schema import Venue
 
 
 class EventDate(BaseModel):
@@ -55,9 +22,8 @@ class EventDate(BaseModel):
 
 ## Events
 
-
 class Athlete(BaseModel):
-    id: str
+    id: int
     fullName: str
     displayName: str
     shortName: str
@@ -65,47 +31,25 @@ class Athlete(BaseModel):
     headshot: Optional[str] = None
     jersey: Optional[str] = None
     position: 'Position'
-    team: 'TeamRef'
+    team: TeamRef
     active: bool
 
     class Position(BaseModel):
         abbreviation: str
 
 
-class Address(BaseModel):
-    city: str
-    state: Optional[str] = None
-
-
 class CuratedRank(BaseModel):
     current: int
 
 
-class Team(BaseModel):
-    id: int
-    uid: str
-    location: str
-    name: Optional[str] = None
-    abbreviation: str
-    displayName: str
-    shortDisplayName: str
-    color: Optional[str] = None
-    alternateColor: Optional[str] = None
-    isActive: bool
-    venue: Optional['VenueRef'] = None
-    links: List['Link']
-    logo: Optional[str] = None
-    conferenceId: Optional[int] = None
-
-
 class Competitor(BaseModel):
-    id: str
+    id: int
     uid: str
     type: str
     order: int
     homeAway: str
     winner: Optional[bool] = None
-    team: 'Team'
+    team: Team
     score: str
     linescores: List['Linescore'] = []
     statistics: List['Statistic'] = []
@@ -142,7 +86,7 @@ class Competitor(BaseModel):
 
 
 class Competition(BaseModel):
-    id: str
+    id: int
     uid: str
     date: datetime.datetime
     attendance: Optional[int] = None
@@ -152,15 +96,9 @@ class Competition(BaseModel):
     conferenceCompetition: Optional[bool] = None
     playByPlayAvailable: bool
     recent: bool
-    venue: Optional['Venue'] = None
+    venue: Optional[Venue] = None
     competitors: List[Competitor]
 
-    class Venue(BaseModel):
-        id: str
-        fullName: str
-        address: 'Address'
-        capacity: Optional[int] = None
-        indoor: Optional[bool] = None
 
     class Type(BaseModel):
         id: str
@@ -168,7 +106,7 @@ class Competition(BaseModel):
 
 
 class Event(BaseModel):
-    id: str
+    id: int
     uid: str
     date: datetime.datetime
     name: str
